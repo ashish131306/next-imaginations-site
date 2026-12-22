@@ -20,7 +20,7 @@ The prices below are starting prices in Indian rupees. Any applicable taxes are 
 
 ## Useful pages
 - [Prices, packages and care plans](https://www.nextimaginations.com/pricing): starting prices, three packages, and 10% to 20% off when services are combined
-- [Our work](https://www.nextimaginations.com/work): the Leaf & Stone landscaping website, live at leafandstone.in
+- [Our work](https://www.nextimaginations.com/work): the Leaf & Stone landscaping website, live at leafandstone.in, and four concept designs with made-up businesses that are not clients
 - [About the company](https://www.nextimaginations.com/about)
 - [Refunds and cancellations](https://www.nextimaginations.com/refunds)
 - [Sample security test report](https://www.nextimaginations.com/samples/security-test-report)
