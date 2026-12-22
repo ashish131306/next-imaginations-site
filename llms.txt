@@ -1,0 +1,33 @@
+# Next Imaginations
+
+> IT company in Chandigarh, India, founded in 2022, with a team of more than 15 people. It builds websites, tests security and provides IT support for businesses in India and abroad. Projects have a fixed price, agreed in writing before work starts.
+
+The prices below are starting prices in Indian rupees. Any applicable taxes are shown on the written quote. The first call is free. Enquiries are answered within one business day.
+
+- Phone and WhatsApp: +91 89300 06242
+- Email: nextimaginations@gmail.com
+- Hours: Monday to Saturday, 9am to 7pm IST
+
+## Services
+- [Websites and online stores](https://www.nextimaginations.com/services/website-development): from ₹44,999. WordPress, Shopify or custom code (Next.js and React), with 30 days of support after launch.
+- [Security testing (VAPT)](https://www.nextimaginations.com/services/cybersecurity-vapt): from ₹31,999. Vulnerability assessment and penetration testing based on OWASP, with one retest. Not CERT-In empanelled itself; an approved partner issues the report when a regulator needs one.
+- [IT support and infrastructure](https://www.nextimaginations.com/services/it-infrastructure): from ₹13,999 a month. Microsoft 365, Jira, Keeper, networks, servers and backups. Urgent issues are answered within one hour during business hours.
+- [Cloud and AWS](https://www.nextimaginations.com/services/cloud-aws): from ₹53,999. Planning, migration, bill review and monthly management.
+- [DPDP Act compliance](https://www.nextimaginations.com/services/dpdp-compliance): from ₹40,999. Data records, consent, privacy policy, data requests, breach plan and staff training.
+- [AI and automation](https://www.nextimaginations.com/services/ai-solutions): from ₹68,999. Assistants that answer from company documents, document reading and workflow automation.
+- [SEO and digital marketing](https://www.nextimaginations.com/services/digital-marketing): from ₹15,999 a month. SEO, competitor research, content and paid ads.
+- [Data recovery](https://www.nextimaginations.com/services/data-recovery): from ₹6,999 per case. Failed drives, lost files and ransomware. Work starts the same day.
+
+## Useful pages
+- [Prices, packages and care plans](https://www.nextimaginations.com/pricing): starting prices, three packages, and 10% to 20% off when services are combined
+- [Our work](https://www.nextimaginations.com/work): the Leaf & Stone landscaping website, live at leafandstone.in
+- [About the company](https://www.nextimaginations.com/about)
+- [Refunds and cancellations](https://www.nextimaginations.com/refunds)
+- [Sample security test report](https://www.nextimaginations.com/samples/security-test-report)
+- [Contact](https://www.nextimaginations.com/contact)
+- [Free website check](https://www.nextimaginations.com/tools/website-check): twelve checks for speed, search and security
+
+## Guides
+- [DPDP Act checklist for small businesses](https://www.nextimaginations.com/guides/dpdp-act-checklist)
+- [What a business website costs in Chandigarh](https://www.nextimaginations.com/guides/website-cost-chandigarh)
+- [Do you need a CERT-In security report?](https://www.nextimaginations.com/guides/cert-in-security-report)
