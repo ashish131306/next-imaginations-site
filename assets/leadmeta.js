@@ -1,14 +1,15 @@
-/* leadmeta.js — first-touch lead attribution (Next Imaginations).
+/* leadmeta.js: first-touch lead attribution (Next Imaginations).
    Captures UTM params, ad click-ids, referrer and landing path on the visitor's
    FIRST page view and keeps them in localStorage, so an enquiry submitted later
    still records where the lead originally came from.
-   Privacy: first-party only, no third parties, no cookies. Persists only when the
-   visitor hasn't chosen essential-only consent; always attachable in-session to a
-   form the visitor explicitly submits (that form carries its own consent tick). */
+   Privacy: first-party only, no third parties, no cookies. Nothing is kept in the
+   browser until the visitor chooses "Allow analytics"; choosing "Essential only"
+   removes anything kept earlier. Without that choice, a form the visitor submits
+   carries only what the current page already knows. */
 (function () {
   "use strict";
   var KEY = "ni_leadmeta";
-  function allowed() { try { return localStorage.getItem("ni_consent") !== "essential"; } catch (e) { return true; } }
+  function allowed() { try { return localStorage.getItem("ni_consent") === "all"; } catch (e) { return false; } }
   function parse() {
     var out = { utm: {}, referrer: "", landing: "", first_seen: "" };
     try {
@@ -27,6 +28,7 @@
   }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
   function ensure() {
+    if (!allowed()) { try { localStorage.removeItem(KEY); } catch (e) {} return parse(); }
     var m = load();
     if (m && (m.landing || (m.utm && Object.keys(m.utm).length))) return m; // keep FIRST touch
     m = parse();
@@ -42,6 +44,10 @@
   }
   var meta = ensure();
   window.NILeadMeta = {
+    // called when the visitor answers the cookie notice
+    consentChanged: function () {
+      try { if (allowed()) { if (!load()) localStorage.setItem(KEY, JSON.stringify(meta)); } else localStorage.removeItem(KEY); } catch (e) {}
+    },
     get: function () {
       var m = load() || meta || {};
       return {

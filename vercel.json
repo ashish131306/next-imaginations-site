@@ -12,7 +12,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.nextimaginations.com https://next-imaginations-api.onrender.com; frame-src https://calendly.com https://maps.google.com https://www.google.com https://api.razorpay.com https://checkout.razorpay.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.nextimaginations.com https://next-imaginations-api.onrender.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -48,6 +48,72 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/(favicon.ico|site.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/ai-solutions",
+      "destination": "/services/ai-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/cloud-aws",
+      "destination": "/services/cloud-aws",
+      "permanent": true
+    },
+    {
+      "source": "/cybersecurity-vapt",
+      "destination": "/services/cybersecurity-vapt",
+      "permanent": true
+    },
+    {
+      "source": "/data-recovery",
+      "destination": "/services/data-recovery",
+      "permanent": true
+    },
+    {
+      "source": "/digital-marketing",
+      "destination": "/services/digital-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/dpdp-compliance",
+      "destination": "/services/dpdp-compliance",
+      "permanent": true
+    },
+    {
+      "source": "/it-infrastructure",
+      "destination": "/services/it-infrastructure",
+      "permanent": true
+    },
+    {
+      "source": "/website-development",
+      "destination": "/services/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/website-check",
+      "destination": "/tools/website-check",
+      "permanent": true
+    },
+    {
+      "source": "/services/about",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/tools/about",
+      "destination": "/about",
+      "permanent": true
     }
   ]
 }

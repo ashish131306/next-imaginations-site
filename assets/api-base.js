@@ -1,4 +1,4 @@
-// api-base.js — points the site's API calls at the backend service.
+// api-base.js: points the site's API calls at the backend service.
 //
 // The pages call relative URLs like fetch("/api/enquiries"). The static site
 // has no backend on its own origin, so this shim rewrites any relative
