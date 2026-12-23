@@ -1,0 +1,29 @@
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://www.nextimaginations.com/#business",
+  "name": "Next Imaginations",
+  "url": "https://www.nextimaginations.com/",
+  "logo": "https://www.nextimaginations.com/assets/logo-512.png",
+  "image": "https://www.nextimaginations.com/assets/og-image.png",
+  "telephone": "+91-89300-06242",
+  "email": "nextimaginations@gmail.com",
+  "foundingDate": "2022",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Chandigarh",
+    "addressCountry": "IN"
+  },
+  "areaServed": [
+    "India",
+    "Worldwide"
+  ],
+  "priceRange": "From ₹6,999",
+  "slogan": "Fixed prices, in writing.",
+  "description": "IT company in Chandigarh, India, with a team of more than 15 people. Websites, security testing, cloud, IT support, AI, SEO and data recovery for businesses in India and abroad, at a fixed price agreed in writing.",
+  "numberOfEmployees": {
+    "@type": "QuantitativeValue",
+    "minValue": 16
+  },
+  "knowsLanguage": "en"
+}
