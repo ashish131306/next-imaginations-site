@@ -294,10 +294,12 @@
     var payForm = document.querySelector("[data-pay]");
     if(payForm){
       /* checkout code is heavy: fetch it only as the payment form comes near */
-      var rzAsked=false, loadRz=function(){
-        if(rzAsked || typeof Razorpay!=="undefined") return; rzAsked=true;
-        var t=document.createElement("script"); t.src="https://checkout.razorpay.com/v1/checkout.js"; t.async=true;
-        t.onerror=function(){ rzAsked=false; }; document.head.appendChild(t);
+      var rzLoad=null, loadRz=function(){
+        if(typeof Razorpay!=="undefined") return Promise.resolve();
+        return rzLoad || (rzLoad=new Promise(function(done){
+          var t=document.createElement("script"); t.src="https://checkout.razorpay.com/v1/checkout.js"; t.async=true;
+          t.onload=done; t.onerror=function(){ rzLoad=null; t.remove(); done(); }; document.head.appendChild(t);
+        }));
       };
       payForm.addEventListener("focusin", loadRz); payForm.addEventListener("pointerdown", loadRz);
       if("IntersectionObserver" in window){ var ro=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ loadRz(); ro.disconnect(); } },{rootMargin:"300px"}); ro.observe(payForm); } else loadRz();
@@ -306,47 +308,71 @@
       var amountRow=q$("[data-amount-row]");
       var subEl=q$("[data-sub]"), totalEl=q$("[data-total]");
       var rs=function(n){ return "₹"+Number(n||0).toLocaleString("en-IN"); };
-      var KEY=null, ENABLED=false, curTotal=0, tmr=null;
+      var ENABLED=false, curTotal=0, tmr=null, reached=false;
       var say=function(el,msg,kind){ el.textContent=msg||""; el.style.color=kind==="ok"?"var(--msg-ok)":(kind==="err"?"var(--msg-bad)":""); };
       var getKind=function(){ var c=payForm.querySelector('input[name=kind]:checked'); return c?c.value:"consultation"; };
-      var getAmount=function(){ return getKind()==="custom" ? Number(payForm.amount.value||0) : 500; };
-      var setBtn=function(){ payBtn.textContent="Pay "+rs(curTotal); };
-      var api=function(path,body){ return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json()}); };
-
+      /* the price is worked out here at once. The server works it out again before anything is charged */
+      var MIN=100, MAX=1000000, FEE=500, starting=false;
+      var getAmount=function(){ return getKind()==="custom" ? Math.round(Number(payForm.amount.value||0)) : FEE; };
+      var setBtn=function(){ payBtn.textContent=curTotal?"Pay "+rs(curTotal):"Enter an amount"; };
+      var busy=function(){ throw new Error("Our payment service is busy. Nothing has been charged. Please try again in a minute, or message us on WhatsApp."); };
+      var api=function(path,body){ return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){ return r.json(); }).catch(busy); };
       var refresh=function(){
-        api("/api/pay/quote",{kind:getKind(),amount:getAmount()}).then(function(q){
-          if(!q.ok){ subEl.textContent="-"; totalEl.textContent="-"; curTotal=0; payBtn.disabled=true; say(payMsg,q.error,"err"); payBtn.textContent="Pay"; return; }
-          if(ENABLED) say(payMsg,"",""); /* keep the "switched off" note on screen */
-          subEl.textContent=rs(q.subtotal); totalEl.textContent=rs(q.total); curTotal=q.total; payBtn.disabled=!ENABLED; setBtn();
-        }).catch(function(){});
+        var a=getAmount(), custom=getKind()==="custom"; curTotal=a>=MIN&&a<=MAX?a:0;
+        subEl.textContent=totalEl.textContent=curTotal?rs(curTotal):"-";
+        if(!starting){ payBtn.disabled=!curTotal||(reached&&!ENABLED); setBtn(); }
+        if(reached&&!ENABLED) return; /* keep the "switched off" note on screen */
+        if(custom&&a&&!curTotal) say(payMsg,a<MIN?"The smallest amount you can pay here is "+rs(MIN)+".":"To pay more than "+rs(MAX)+", please contact us first.","err"); else say(payMsg,"","");
       };
-      var debounce=function(){ clearTimeout(tmr); tmr=setTimeout(refresh,350); };
+      var debounce=function(){ clearTimeout(tmr); tmr=setTimeout(refresh,250); };
+      var choose=function(){
+        var custom=getKind()==="custom"; amountRow.hidden=!custom;
+        q$("[data-note-label]").textContent=custom?"What is this payment for?":"What should the plan cover?";
+        payForm.note.placeholder=custom?"For example, invoice NI-4F2A9C or website advance":"";
+        q$("[data-what]").textContent=custom?"Payment to Next Imaginations":"Written plan with a 45-minute session"; refresh();
+      };
 
       /* the server can be asleep: say so, and let the button try again */
-      var reached=false;
-      var connect=function(){ return fetch("/api/pay/config").then(function(r){return r.json()}).then(function(cfg){
-        reached=true; ENABLED=!!(cfg&&cfg.enabled); KEY=cfg&&cfg.keyId;
+      var link=null, connect=function(){ return link || (link=fetch("/api/pay/config").then(function(r){return r.json()}).then(function(cfg){
+        reached=true; ENABLED=!!(cfg&&cfg.enabled); MIN=(cfg&&cfg.minAmount)||MIN; FEE=(cfg&&cfg.consultationFee)||FEE;
         if(!ENABLED){ payBtn.disabled=true; say(payMsg,"Online payment is switched off at the moment. Please message us on WhatsApp instead.","err"); }
         refresh();
-      }).catch(function(){ payBtn.disabled=false; payBtn.textContent="Try again"; say(payMsg,"We could not reach the payment service. Nothing has been charged. Wait a minute, then press Try again.","err"); }); };
+      }).catch(function(){ payBtn.disabled=false; payBtn.textContent="Try again"; say(payMsg,"We could not reach the payment service. Nothing has been charged. Wait a minute, then press Try again.","err"); }).then(function(){ link=null; })); };
       connect();
 
-      payForm.querySelectorAll('input[name=kind]').forEach(function(rd){ rd.addEventListener("change", function(){ amountRow.style.display=getKind()==="custom"?"":"none"; refresh(); }); });
+      payForm.querySelectorAll('input[name=kind]').forEach(function(rd){ rd.addEventListener("change", function(){ choose(); if(getKind()==="custom") payForm.amount.focus(); }); });
+      /* links can open the form ready filled: /pay#other, or /pay?amount=15000&for=Invoice%20NI-4F2A9C */
+      var ask=new URLSearchParams(location.search), given=Math.round(Number(ask.get("amount")||0));
+      var land=function(){ if(location.hash==="#other"||given>0){ payForm.querySelector('input[value=custom]').checked=true; } else if(location.hash==="#plan"){ payForm.querySelector('input[value=consultation]').checked=true; } choose(); };
+      if(given>0) payForm.amount.value=Math.min(given,MAX);
+      if(ask.get("for")) payForm.note.value=ask.get("for").slice(0,200);
+      land(); addEventListener("hashchange",function(){ given=0; land(); payForm.scrollIntoView({block:"center"}); });
       if(payForm.amount) payForm.amount.addEventListener("input", debounce);
 
       payForm.addEventListener("submit", function(ev){
         ev.preventDefault();
-        var name=payForm.name.value.trim(), email=payForm.email.value.trim(), note=payForm.note.value.trim();
+        var name=payForm.elements.name.value.trim(), email=payForm.email.value.trim(), note=payForm.note.value.trim(), phone=(payForm.phone?payForm.phone.value:"").replace(/[^0-9+]/g,"").slice(0,16);
+        refresh(); if(!curTotal){ if(!getAmount()) say(payMsg,"Please enter the amount you want to pay.","err"); payForm.amount.focus(); return; }
         if(!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say(payMsg,"Please enter your name and a valid email.","err"); return; }
-        if(!reached){ payBtn.disabled=true; payBtn.textContent="Connecting\u2026"; connect(); return; }
-        if(!ENABLED) return;
-        if(typeof Razorpay==="undefined"){ loadRz(); say(payMsg,"The payment window is still loading. Please try again in a moment.","err"); return; }
-        var reset=function(){ payBtn.disabled=false; setBtn(); };
-        payBtn.disabled=true; payBtn.textContent="Starting…";
-        api("/api/pay/order",{kind:getKind(),amount:getAmount(),name:name,email:email,note:note}).then(function(o){
+        if(starting || (reached && !ENABLED)) return;
+        /* the server may be asleep and Razorpay's code still on its way: wait for both, then carry on by itself */
+        if(!reached || typeof Razorpay==="undefined"){
+          starting=true; payBtn.disabled=true; payBtn.textContent="Connecting\u2026"; say(payMsg,"","");
+          var slow=setTimeout(function(){ say(payMsg,"Connecting to the payment service. This can take up to a minute the first time.",""); },2500);
+          Promise.all([loadRz(), reached?null:connect()]).then(function(){
+            clearTimeout(slow); starting=false; if(!reached || !ENABLED) return;
+            payBtn.disabled=false; setBtn(); say(payMsg,"","");
+            if(typeof Razorpay==="undefined"){ say(payMsg,"The payment window could not load. Nothing has been charged. Please check your connection and try again.","err"); return; }
+            payForm.requestSubmit(payBtn);
+          });
+          return;
+        }
+        var reset=function(){ starting=false; payBtn.disabled=false; setBtn(); };
+        starting=true; payBtn.disabled=true; payBtn.textContent="Starting…";
+        api("/api/pay/order",{kind:getKind(),amount:getAmount(),name:name,email:email,note:(phone?"Mobile: "+phone+". ":"")+note}).then(function(o){
           if(!o.ok) throw new Error(o.error||"Could not start payment.");
           var rz=new Razorpay({ key:o.keyId, amount:o.amount, currency:"INR", name:"Next Imaginations", description:getKind()==="consultation"?"Written plan with a 45-minute session":"Payment to Next Imaginations", order_id:o.orderId,
-            prefill:{ name:name, email:email }, theme:{ color:"#34123A" }, modal:{ ondismiss:reset },
+            prefill:phone?{ name:name, email:email, contact:phone }:{ name:name, email:email }, theme:{ color:"#34123A" }, modal:{ ondismiss:reset },
             handler:function(resp){
               say(payMsg,"Confirming your payment…","");
               api("/api/pay/verify",{order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature}).then(function(v){
