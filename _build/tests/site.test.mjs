@@ -32,7 +32,7 @@ async function serve() {
   await new Promise((done) => web.listen(0, '127.0.0.1', done));
   const url = `http://127.0.0.1:${web.address().port}`;
   api = await startApi({ ALLOWED_ORIGINS: url + ',https://www.nextimaginations.com' }); api.owner.origin = url;
-  await api.owner.post('/api/auth/admin/login', { password: ADMIN });
+  try { await api.owner.post('/api/auth/admin/login', { password: ADMIN }); } catch (e) { await api.stop(); throw e; }
   return { url, api, stop: async () => { web.closeAllConnections(); web.close(); await api.stop(); } };
 }
 
@@ -113,8 +113,16 @@ describe('Points 5, 24 and 28: the forms', () => {
     const p = await visit('/pay?amount=700&for=Test'), email = newEmail('pay'); await p.fill('[data-pay] [name=name]', 'Asha Rao'); await p.fill('[data-pay] [name=email]', email); await p.click('[data-pay-btn]'); await p.waitForFunction(() => window.__opened); assert.equal(await p.evaluate(() => window.__order.amount), 70000); assert.deepEqual(p.errors, []);
   });
   test('5.7 a phone solves the check without freezing the page', async () => {
-    const p = await visit('/contact', { width: 390, height: 844 }); const r = await p.evaluate(async () => { let last = performance.now(), worst = 0, on = true; (function tick() { const t = performance.now(); worst = Math.max(worst, t - last); last = t; if (on) setTimeout(tick, 0); })(); const t = performance.now(), n = await window.niHuman.solve({ salt: 'x'.repeat(33), bits: 16 }); on = false; return { n, ms: performance.now() - t, worst }; });
-    assert.ok(r.n >= 0); assert.ok(r.worst < 120, `the page froze for ${Math.round(r.worst)} ms`);
+    // Three sums that each need more than 800,000 guesses, about ten times the real one, so a check that
+    // held on to the page would show. A busy test machine can only add to a pause, never shorten it, so
+    // the shortest of the three is the fair one.
+    const p = await visit('/contact', { width: 390, height: 844 }), pauses = [];
+    for (const last of 'adh') pauses.push(await p.evaluate(async (salt) => {
+      let before = performance.now(), worst = 0, on = true; const wait = () => new Promise((r) => setTimeout(r, 0));
+      (function tick() { const t = performance.now(); worst = Math.max(worst, t - before); before = t; if (on) setTimeout(tick, 0); })();
+      const n = await window.niHuman.solve({ salt, bits: 19 }); await wait(); await wait(); on = false; return n > 800000 ? Math.round(worst) : 9999;
+    }, 'x'.repeat(32) + last));
+    assert.ok(Math.min(...pauses) < 60, `the page froze for ${pauses.join(', ')} ms`);
   });
   test('24.3 the website check sends the consent it asks for', async () => {
     const p = await visit('/tools/website-check'); let sent; await p.route('**/api/tools/site-check', (r) => { sent = r.request().postDataJSON(); r.fulfill({ json: { ok: false, error: 'stopped by the test' } }); });
