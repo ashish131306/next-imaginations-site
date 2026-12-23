@@ -1,0 +1,11 @@
+{
+  "//": "Details that appear on several pages. Leave a value empty and the website shows nothing for it. After a change, run: node _build/build.mjs",
+  "policyVersion": "2026-12-24",
+  "policyDate": "24 December 2026",
+  "legalName": "",
+  "address": "",
+  "officerName": "",
+  "officerTitle": "",
+  "darkPatternAuditDate": "",
+  "darkPatternAuditSignedBy": ""
+}

@@ -1,0 +1,113 @@
+<!--
+{
+  "title": "Sign In or Create an Account | Next Imaginations",
+  "description": "Sign in to your Next Imaginations account to see your projects, payments, enquiries and support requests.",
+  "robots": "noindex,follow",
+  "mobileBar": false,
+  "script": "account"
+}
+-->
+  <section class="phero t-mist" style="padding-bottom:0">
+    <div class="shell">
+      <div style="text-align:center;max-width:640px;margin-inline:auto">
+        <h1 class="d-2 mt-2">Your account</h1>
+        <p class="lead" style="margin-top:1rem">Sign in to see your projects, payments, enquiries and support requests.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight t-mist">
+    <div class="shell">
+      <div class="auth">
+        <div class="auth__card sheet" data-auth>
+          <div class="auth__tabs">
+            <button class="auth__tab on" data-tab="login" type="button">Sign in</button>
+            <button class="auth__tab" data-tab="otp" type="button">Email code</button>
+            <button class="auth__tab" data-tab="register" type="button">Create account</button>
+          </div>
+
+          <div class="auth__pane on" data-pane="login">
+            <form data-login novalidate>
+              <div data-login-step1>
+                <div class="field"><label for="li-email">Email</label><input id="li-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+                <div class="field"><label for="li-pass">Password</label><input id="li-pass" name="password" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+                <p class="form-error" role="alert"></p>
+                <div class="auth__foot">
+                  <button class="btn btn--solid" type="submit">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <p class="auth__alt">Forgotten your password? Use the <button type="button" data-goto="otp">email code</button> instead, then set a new one from your profile.</p>
+                </div>
+              </div>
+              <div data-login-mfa style="display:none">
+                <p class="muted" style="margin-bottom:1rem">Two-step verification is on for this account. We have emailed you a 6-digit code.</p>
+                <div class="code-row">
+                  <div class="field"><label for="li-mfa">Verification code</label><input id="li-mfa" name="mfacode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+                  <button class="btn btn--solid btn--line" type="button" data-login-mfa-btn>Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <p class="tiny" style="margin-top:.75rem">Did not get the code? <a href="#" class="tlink" data-mfa-resend>Send a new code</a>.</p>
+                </div>
+                <p class="muted" data-mail-note role="status" hidden></p>
+                <p class="form-error" role="alert"></p>
+              </div>
+              <div data-login-totp style="display:none">
+                <p class="muted" style="margin-bottom:1rem">This account is protected by an authenticator app. Enter the current 6-digit code from Google Authenticator, Authy or your app.</p>
+                <div class="code-row">
+                  <div class="field"><label for="li-totp">Authenticator code</label><input id="li-totp" name="totpcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+                  <button class="btn btn--solid btn--line" type="button" data-login-totp-btn>Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <p class="form-error" data-login-totp-err role="alert"></p>
+              </div>
+              <p class="devnote"></p>
+            </form>
+          </div>
+
+          <div class="auth__pane" data-pane="otp">
+            <form data-otp novalidate>
+              <p class="muted" style="margin-bottom:1.1rem">No password needed. We will email you a one-time code that signs you in.</p>
+              <div class="code-row">
+                <div class="field"><label for="ot-email">Email</label><input id="ot-email" name="email" type="email" autocomplete="email" placeholder="you@company.com"></div>
+                <button class="btn btn--line" type="button" data-otp-send>Send code</button>
+              </div>
+              <div data-otp-step2 style="display:none;margin-top:1.1rem">
+                <div class="field"><label for="ot-code">6-digit code</label><input id="ot-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+                <button class="btn btn--solid" type="submit" style="margin-top:.4rem">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+              <p class="form-ok" role="status"></p>
+              <p class="muted" data-mail-note role="status" hidden></p>
+              <p class="form-error" role="alert"></p>
+              <p class="devnote"></p>
+            </form>
+          </div>
+
+          <div class="auth__pane" data-pane="register">
+            <form data-register novalidate>
+              <div data-reg-step1>
+                <div class="field"><label for="rg-name">Your name</label><input id="rg-name" name="name" type="text" autocomplete="name" placeholder="Full name" required></div>
+                <div class="field"><label for="rg-email">Email</label><input id="rg-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+                <div class="field"><label for="rg-pass">Password <span class="opt">(min. 8 characters)</span></label><input id="rg-pass" name="password" type="password" autocomplete="new-password" placeholder="Choose a strong password" required></div>
+                <div class="field"><label for="rg-phone">Phone <span class="opt">(optional)</span></label><input id="rg-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91"></div>
+                <div class="field"><label for="rg-co">Company <span class="opt">(optional)</span></label><input id="rg-co" name="company" type="text" autocomplete="organization" placeholder="Company name"></div>
+                <label class="consent-row"><input type="checkbox" name="consent" required>
+                  <span>I agree to the <a href="/terms" target="_blank">Terms of Service</a> and consent to the processing of my personal data as described in the <a href="/privacy" target="_blank">Privacy Policy</a>, in line with the Digital Personal Data Protection Act, 2023. I confirm I am 18 or older.</span></label>
+                <label class="consent-row"><input type="checkbox" name="marketing">
+                  <span>Email me occasional updates and offers <em>(optional; you can change this any time)</em>.</span></label>
+                <p class="form-error" role="alert"></p>
+                <div class="auth__foot"><button class="btn btn--solid" type="submit">Create my account <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+              </div>
+              <div data-reg-verify style="display:none">
+                <p class="muted" style="margin-bottom:1rem">We have emailed you a 6-digit code. Enter it here to confirm your address. If you already have an account with this address, the email says so instead.</p>
+                <div class="code-row">
+                  <div class="field"><label for="rg-code">Verification code</label><input id="rg-code" name="vcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+                  <button class="btn btn--solid btn--line" type="button" data-reg-verify-btn>Verify &amp; sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <p class="tiny" style="margin-top:.75rem">Did not get the code? Check spam, or <a href="#" class="tlink" data-reg-resend>send a new code</a>.</p>
+                </div>
+                <p class="muted" data-mail-note role="status" hidden></p>
+                <p class="form-error" role="alert"></p>
+              </div>
+              <p class="devnote"></p>
+            </form>
+          </div>
+        </div>
+        <p class="cap" style="text-align:center;margin-top:1.4rem">Codes work once and expire after 10 minutes. We never store your password in readable form.</p>
+      </div>
+    </div>
+  </section>
+

@@ -213,6 +213,7 @@
         var done = card.firstElementChild; done.focus({preventScroll:true}); done.scrollIntoView({block:"center", behavior: reduce ? "auto" : "smooth"});
       };
 
+      niHuman.watch(form);
       form.addEventListener("submit", function(e){
         e.preventDefault();
         errEl.textContent = ""; errEl.classList.remove("show");
@@ -228,7 +229,7 @@
         btn.disabled = true; btn.textContent = "Sending\u2026";
         var slow = setTimeout(function(){ btn.textContent = "Still sending, please wait\u2026"; }, 6000);
         var reset = function(){ clearTimeout(slow); btn.disabled = false; btn.innerHTML = label; };
-        fetch("/api/enquiries", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) })
+        niHuman.take().then(function(h){ payload.human = h; return fetch("/api/enquiries", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) }); })
           .then(function(r){ return r.json().catch(function(){ return { ok:false }; }); })
           .then(function(d){
             if(d && d.ok){ clearTimeout(slow); succeed(); return; }
@@ -301,7 +302,7 @@
           t.onload=done; t.onerror=function(){ rzLoad=null; t.remove(); done(); }; document.head.appendChild(t);
         }));
       };
-      payForm.addEventListener("focusin", loadRz); payForm.addEventListener("pointerdown", loadRz);
+      payForm.addEventListener("focusin", loadRz); payForm.addEventListener("pointerdown", loadRz); niHuman.watch(payForm);
       if("IntersectionObserver" in window){ var ro=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ loadRz(); ro.disconnect(); } },{rootMargin:"300px"}); ro.observe(payForm); } else loadRz();
       var q$ = function(s){ return payForm.querySelector(s); };
       var payBtn=q$("[data-pay-btn]"), payMsg=q$("[data-pay-msg]");
@@ -369,7 +370,7 @@
         }
         var reset=function(){ starting=false; payBtn.disabled=false; setBtn(); };
         starting=true; payBtn.disabled=true; payBtn.textContent="Starting…";
-        api("/api/pay/order",{kind:getKind(),amount:getAmount(),name:name,email:email,note:(phone?"Mobile: "+phone+". ":"")+note}).then(function(o){
+        niHuman.take().then(function(h){ return api("/api/pay/order",{kind:getKind(),amount:getAmount(),name:name,email:email,note:(phone?"Mobile: "+phone+". ":"")+note,human:h}); }).then(function(o){
           if(!o.ok) throw new Error(o.error||"Could not start payment.");
           var rz=new Razorpay({ key:o.keyId, amount:o.amount, currency:"INR", name:"Next Imaginations", description:getKind()==="consultation"?"Written plan with a 45-minute session":"Payment to Next Imaginations", order_id:o.orderId,
             prefill:phone?{ name:name, email:email, contact:phone }:{ name:name, email:email }, theme:{ color:"#34123A" }, modal:{ ondismiss:reset },
@@ -394,6 +395,7 @@
       fetch("/api/health").catch(function(){});
       /* arrives from the home page with the address already typed */
       var pre=new URLSearchParams(location.search).get("url");
+      niHuman.watch(sc);
       if(pre && !sc.url.value){ sc.url.value=pre.slice(0,200); sc.email.focus({preventScroll:true}); }
       sc.addEventListener("submit",function(ev){
         ev.preventDefault();
@@ -402,8 +404,8 @@
         if(!sc.consent.checked){ err.textContent="Please tick the box so we can run the check."; err.classList.add("show"); return; }
         var btn=sc.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Checking, about 10 seconds…";
         var slow=setTimeout(function(){ btn.textContent="Still checking, please wait…"; },15000);
-        fetch("/api/tools/site-check",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({url:sc.url.value.trim(),email:sc.email.value.trim()})})
+        niHuman.take().then(function(h){ return fetch("/api/tools/site-check",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({url:sc.url.value.trim(),email:sc.email.value.trim(),consent:true,human:h})}); })
         .then(function(r){return r.json()})
         .then(function(d){
           clearTimeout(slow); btn.disabled=false; btn.innerHTML="Run the check";

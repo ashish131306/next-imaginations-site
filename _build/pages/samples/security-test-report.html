@@ -1,0 +1,47 @@
+<!--
+{
+  "title": "Sample Security Test Report (VAPT) | Next Imaginations",
+  "description": "An example of our security test report: a summary for the owner, each problem with its CVSS score and how to fix it, and the retest result.",
+  "type": "article"
+}
+-->
+  <section class="phero t-mist">
+    <div class="shell">
+      <p class="crumb"><a href="/">Home</a><i>/</i><a href="/services/cybersecurity-vapt">Security testing (VAPT)</a><i>/</i>Sample report</p>
+      <h1 class="d-page">A sample security test report</h1>
+      <p class="lead phero__lead">This is an example of the report you would receive. The company and all the findings are made up.</p>
+      <p class="cap" style="margin-top:1.2rem">A real report is longer and includes evidence for each finding.</p>
+    </div>
+  </section>
+  <section class="section t-white"><div class="shell"><article class="sheet report">
+<div class="sheet__head"><p class="sheet__from"><svg class="mk" viewBox="0 0 95 96" aria-hidden="true"><use href="#ni"/></svg>Next Imaginations</p><p class="sheet__kind">Sample report</p></div>
+<h2 class="sheet__title">Security test of an online clinic booking site</h2>
+<dl class="lines"><div><dt>Client</dt><dd>Example Clinic (not a real company)</dd></div><div><dt>Tested</dt><dd>Booking website and customer area</dd></div><div><dt>Not tested</dt><dd>Payment provider, office network</dd></div><div><dt>Method</dt><dd>By hand and with tools, against OWASP ASVS</dd></div></dl>
+<h3>Summary for the owner</h3>
+<p>We found four problems. One was serious: anyone could open customer invoices without signing in. Your developer fixed three of the four, and we tested the fixes. The fourth is low risk, and you chose to accept it until the next server upgrade.</p>
+<h3>Findings</h3>
+<div class="tablewrap" style="margin-top:.4rem" tabindex="0" role="region" aria-label="Findings table"><table class="ptable"><thead><tr><th scope="col">Severity</th><th scope="col">Problem</th><th scope="col">CVSS 3.1</th><th scope="col">Retest</th></tr></thead><tbody>
+<tr><td><b>High</b></td><td>Anyone can open a customer&rsquo;s invoice</td><td><b>7.5</b><br><small>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</small></td><td>Fixed</td></tr><tr><td><b>Medium</b></td><td>Search box runs code sent in a link</td><td><b>6.1</b><br><small>AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N</small></td><td>Fixed</td></tr><tr><td><b>Medium</b></td><td>Sign-in allows unlimited password guesses</td><td><b>5.3</b><br><small>AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N</small></td><td>Fixed</td></tr><tr><td><b>Low</b></td><td>Server still accepts old encryption (TLS 1.0)</td><td><b>3.7</b><br><small>AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</small></td><td>Accepted</td></tr>
+</tbody></table></div>
+<h3>Finding 1 in full</h3>
+<div class="ex"><p><span class="stamp stamp--bad">High, 7.5</span> <b>Anyone can open a customer&rsquo;s invoice</b></p>
+<p><b>Where:</b> the invoice page. Changing the number at the end of the link opens the next customer&rsquo;s invoice, without signing in.</p>
+<p><b>Why it matters:</b> names, addresses and treatment dates can be seen by anyone who tries. Under the DPDP Act this could count as a personal data breach.</p>
+<p><b>How to fix it:</b> ask for sign-in, then check on the server that the invoice belongs to that person. Hiding the link does not solve the problem.</p>
+<p><b>Retest:</b> opening another customer&rsquo;s invoice now returns &ldquo;not found&rdquo;. <span class="stamp stamp--ok">Fixed</span></p></div>
+<h3>How we score</h3>
+<p>We use CVSS 3.1, a public scale from 0 to 10. Critical is 9.0 and above, high is 7.0 to 8.9, medium is 4.0 to 6.9, and low is under 4.0. We add a plain sentence on what each problem means for your business.</p>
+<h3>Who signs</h3>
+<p>We sign our own reports. If your reader needs a CERT-In empanelled auditor, our approved partner issues and signs the report instead. <a class="ulink" href="/guides/cert-in-security-report">Which one do you need?</a></p>
+</article></div></section>
+
+  <section class="section t-white">
+    <div class="shell"><div class="cta t-plum">
+      <svg class="cta__mark" viewBox="0 0 95 96" aria-hidden="true"><path fill="currentColor" d="M0 0H26A42 58 0 0 1 68 58V40H94V96H68A42 58 0 0 1 26 38V96H0ZM95 14A14 14 0 1 1 67 14A14 14 0 0 1 95 14Z"/></svg>
+      <h2 class="d-2">Would you like a report like this for your website?</h2>
+      <p class="lead">Tell us what you need tested. We will send you the scope and the price in writing first.</p>
+      <div class="cta__btns"><a class="btn btn--solid" href="/contact?service=security#enquiry">Get a fixed quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn" href="https://wa.me/918930006242" target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+      <p class="cta__also">Already agreed a price with us? <a href="/pay#other">Pay online</a>. Need a detailed plan first? <a href="/pay#plan">Book one for &#8377;500</a>.</p>
+    </div></div>
+  </section>
+

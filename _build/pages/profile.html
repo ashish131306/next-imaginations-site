@@ -1,0 +1,189 @@
+<!--
+{
+  "title": "Your Dashboard | Next Imaginations",
+  "description": "Your projects, payments, enquiries, security settings and privacy controls.",
+  "robots": "noindex,follow",
+  "mobileBar": false,
+  "script": "account"
+}
+-->
+  <section class="section t-mist" style="padding-top:clamp(1.6rem,3vw,2.6rem)">
+    <div class="shell">
+      <div class="reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;margin-bottom:2.6rem">
+        <div style="min-width:0;max-width:100%">
+          <h1 class="d-2 mt-1" style="overflow-wrap:anywhere">Hello, <span class="accent" data-hello>&nbsp;</span>.</h1>
+          <p class="muted" style="margin-top:.5rem" data-me-email></p>
+          <div class="badges"><span class="badge" data-b-verified></span><span class="badge" data-b-mfa></span><span class="badge">Member since <span data-member-since></span></span></div>
+        </div>
+        <button class="btn" type="button" data-logout>Sign out</button>
+      </div>
+
+      <div class="dash" data-dash>
+        <nav class="dash__nav" aria-label="Account sections">
+          <button class="dash__link on" data-panel="overview" type="button">Overview</button>
+          <button class="dash__link" data-panel="orders" type="button">Orders</button>
+          <button class="dash__link" data-panel="payments" type="button">Payments</button>
+          <button class="dash__link" data-panel="enquiries" type="button">Enquiries</button>
+          <button class="dash__link" data-panel="profile" type="button">Profile</button>
+          <button class="dash__link" data-panel="security" type="button">Security</button>
+          <button class="dash__link" data-panel="support" type="button">Support</button>
+          <button class="dash__link" data-panel="referrals" type="button" hidden>Referrals</button>
+          <button class="dash__link danger" data-panel="privacy" type="button">Data and privacy</button>
+        </nav>
+
+        <div>
+          <div class="dash__panel on" data-panel="overview">
+            <div class="current" data-current><p class="muted">Loading your projects&hellip;</p></div>
+            <dl class="facts"><div><dt>Orders</dt><dd data-k-orders>&nbsp;</dd></div><div><dt>Paid so far</dt><dd data-k-paid>&nbsp;</dd></div><div><dt>Enquiries</dt><dd data-k-enqs>&nbsp;</dd></div></dl>
+            <p class="muted" style="margin-top:1.4rem">Something not right? <button class="tlink" type="button" data-go="support">Ask us in Support</button></p>
+          </div>
+
+          <div class="dash__panel" data-panel="orders">
+            <h2 class="d-3">Your orders</h2>
+            <div data-orders><div class="empty">Loading…</div></div>
+          </div>
+
+          <div class="dash__panel" data-panel="payments">
+            <h2 class="d-3">Payments</h2>
+            <div data-payments><div class="empty">Loading…</div></div>
+            <p class="cap" style="margin-top:1.2rem">All amounts are in Indian rupees. Taxes are shown on the invoice where they apply. Payments are listed against your registered email address.</p>
+          </div>
+
+          <div class="dash__panel" data-panel="enquiries">
+            <h2 class="d-3">Your enquiries</h2>
+            <div data-enquiries><div class="empty">Loading…</div></div>
+          </div>
+
+          <div class="dash__panel" data-panel="profile">
+            <h2 class="d-3">Your details</h2>
+            <form data-profile-form novalidate>
+              <div class="dash__grid">
+                <div class="field"><label for="pf-name">Name</label><input id="pf-name" name="name" type="text" required></div>
+                <div class="field"><label for="pf-phone">Phone</label><input id="pf-phone" name="phone" type="tel" placeholder="+91"></div>
+                <div class="field field--full"><label for="pf-co">Company</label><input id="pf-co" name="company" type="text"></div>
+              </div>
+              <label class="consent-row"><input type="checkbox" name="marketing"><span>Email me occasional updates and offers.</span></label>
+              <p class="form-error" role="alert"></p><p class="form-ok"></p>
+              <button class="btn btn--solid" type="submit">Save changes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </form>
+          </div>
+
+          <div class="dash__panel" data-panel="security">
+            <h2 class="d-3">Security</h2>
+            <div class="switchrow" style="margin-bottom:2rem">
+              <div><b>Two-step verification (MFA)</b><small>When enabled, signing in with your password also requires a one-time code sent to your email.</small>
+                <p class="cap" style="margin-top:.5rem">Status: <span data-mfa-state>Checking</span></p></div>
+              <button class="btn" type="button" data-mfa-toggle>Turn on</button>
+            </div>
+            <div data-mfa-code-row style="display:none;margin:-1rem 0 1.6rem">
+              <div class="field" data-mfa-pass-row hidden><label for="mfa-pass">Your password</label><input id="mfa-pass" type="password" autocomplete="current-password" data-mfa-pass></div>
+              <div class="code-row">
+                <div class="field"><label for="mfa-code">The 6-digit code we emailed you</label><input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" data-mfa-input></div>
+                <button class="btn btn--solid btn--line" type="button" data-mfa-confirm>Turn on</button>
+              </div>
+            </div>
+            <p class="form-error" data-mfa-error role="alert"></p><p class="devnote" data-mfa-dev></p>
+
+            <div class="switchrow" style="margin:1.8rem 0 1rem">
+              <div><b>Authenticator app (free 2FA)</b><small>Get your sign-in codes from Google Authenticator, Authy or a similar app. This is safer than emailed codes and works without internet.</small>
+                <p class="cap" style="margin-top:.5rem">Status: <span data-totp-state>Checking</span></p></div>
+              <button class="btn" type="button" data-totp-toggle>Set up</button>
+            </div>
+            <div data-totp-setup style="display:none;margin:0 0 1.4rem">
+              <div class="totp-enroll">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-totp-qr width="180" height="180" alt="Authenticator QR code">
+                <div class="totp-enroll__side">
+                  <p class="cap"><b>1.</b> Scan this in your authenticator app.</p>
+                  <p class="cap muted" style="margin-top:.35rem">Can&rsquo;t scan? Enter this key manually:<br><code data-totp-secret></code></p>
+                  <div class="field" style="margin-top:.8rem"><label for="totp-code">2. Enter the 6-digit code it shows</label><input id="totp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" data-totp-input></div>
+                  <button class="btn btn--solid btn--line" type="button" data-totp-confirm>Turn on</button>
+                </div>
+              </div>
+            </div>
+            <div data-totp-off style="display:none;margin:0 0 1.4rem">
+              <div class="code-row">
+                <div class="field"><label for="totp-pass">Your password</label><input id="totp-pass" type="password" autocomplete="current-password" data-totp-pass></div>
+                <button class="btn btn--line" type="button" data-totp-off-btn>Turn off</button>
+              </div>
+            </div>
+            <p class="form-error" data-totp-error role="alert"></p>
+
+            <h3 style="margin:1.6rem 0 .9rem">Change password</h3>
+            <form data-pass-form novalidate>
+              <div class="dash__grid">
+                <div class="field"><label for="cp-cur">Current password</label><input id="cp-cur" name="current" type="password" autocomplete="current-password" required></div>
+                <div class="field"><label for="cp-new">New password (min. 8)</label><input id="cp-new" name="next" type="password" autocomplete="new-password" required></div>
+              </div>
+              <p class="form-error" role="alert"></p><p class="form-ok"></p>
+              <button class="btn" type="submit">Update password</button>
+            </form>
+
+            <h3 style="margin:2.2rem 0 .9rem">Active sessions</h3>
+            <table class="tbl"><thead><tr><th>Signed in</th><th>IP</th><th>Device</th><th>Expires</th></tr></thead><tbody data-sessions></tbody></table>
+            <button class="btn" type="button" data-revoke style="margin-top:1.2rem">Sign out of all other devices</button>
+          </div>
+
+          <div class="dash__panel" data-panel="support">
+            <h2 class="d-3">Support</h2>
+            <div data-tickets><div class="empty">Loading…</div></div>
+            <h3 style="margin:2rem 0 .9rem">Raise a new ticket</h3>
+            <form data-ticket-form novalidate>
+              <div class="field"><label for="tk-sub">Subject</label><input id="tk-sub" name="subject" type="text" placeholder="Short summary" required></div>
+              <div class="field"><label for="tk-body">What do you need help with?</label><textarea id="tk-body" name="body" placeholder="Tell us what you were doing and what went wrong. Links and error messages help." required></textarea></div>
+              <p class="form-error" role="alert"></p>
+              <button class="btn btn--solid" type="submit">Submit ticket <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </form>
+          </div>
+
+          <div class="dash__panel" data-panel="referrals">
+            <h2 class="d-3">Referrals</h2>
+            <p class="muted" style="max-width:56ch">These are the businesses you have introduced to us, and any credit you have earned. We take the credit off your next invoice.</p>
+            <div class="kpis" style="grid-template-columns:1fr 1fr;margin-top:1.4rem">
+              <div class="kpi"><strong data-ref-count>0</strong><span>Sign-ups from your link</span></div>
+              <div class="kpi"><strong data-ref-credit>₹0</strong><span>Credit earned</span></div>
+            </div>
+            <div class="code-row"><div class="field" style="margin:0"><label>Your referral link</label><input readonly data-ref-link></div><button class="btn btn--line" type="button" data-ref-copy>Copy link</button></div>
+            <h3 style="margin:2rem 0 .9rem">Your referrals</h3>
+            <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody data-ref-list></tbody></table>
+            <p class="cap" style="margin-top:1rem">Questions about a credit? Ask us in Support.</p>
+          </div>
+
+          <div class="dash__panel" data-panel="privacy">
+            <h2 class="d-3">Data and privacy</h2>
+            <p class="muted" style="max-width:58ch">Under the Digital Personal Data Protection Act, 2023, you have the right to access, correct and erase your personal data, and to withdraw consent. You can do all of this here, and it takes effect straight away.</p>
+            <p class="cap" style="margin:1.2rem 0" data-consent-line></p>
+            <div class="switchrow" style="margin-bottom:1rem">
+              <div><b>Download your data</b><small>One file with everything we hold about you: your account, consent, orders, payments, enquiries, support messages, credits and sign-ins.</small></div>
+              <a class="btn" href="/api/auth/me/export">Download</a>
+            </div>
+            <div class="danger-zone">
+              <h3>Delete this account</h3>
+              <p class="muted" style="max-width:56ch">Deleting your account erases your personal data immediately and permanently. Financial records (orders and payments) are anonymised and retained without any personal identifiers, as Indian tax law requires. This cannot be undone.</p>
+              <button class="btn btn--danger" type="button" data-del-open style="margin-top:1.1rem">Delete my account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal" data-del-modal role="dialog" aria-modal="true" aria-label="Confirm account deletion">
+    <div class="modal__card">
+      <h3>Delete your account?</h3>
+      <p class="muted" style="margin-bottom:1.2rem">This is permanent. To protect you, we need your password and a one-time code sent to your email.</p>
+      <div class="field"><label>Your password</label><input type="password" data-del-pass autocomplete="current-password"></div>
+      <div class="code-row" style="margin-bottom:1rem">
+        <div class="field"><label>Email code</label><input type="text" inputmode="numeric" maxlength="6" placeholder="••••••" data-del-code></div>
+        <button class="btn btn--line" type="button" data-del-send>Send code</button>
+      </div>
+      <div class="field"><label>Type <b style="color:var(--msg-bad)">DELETE</b> to confirm</label><input type="text" data-del-word autocomplete="off"></div>
+      <p class="form-ok" data-del-sent></p>
+      <p class="form-error" data-del-error role="alert"></p>
+      <p class="devnote" data-del-dev></p>
+      <div style="display:flex;gap:.8rem;margin-top:1.2rem">
+        <button class="btn btn--danger" type="button" data-del-confirm>Delete permanently</button>
+        <button class="btn" type="button" data-del-cancel>Keep my account</button>
+      </div>
+    </div>
+  </div>
+

@@ -83,6 +83,17 @@
   .reply b{display:block;color:var(--mute);font-weight:500}
   .reply.studio{background:var(--peach);border-radius:10px;margin-left:clamp(0px,4vw,3rem)}
   .ticket form{display:grid;gap:.6rem;max-width:40rem;padding:.6rem 0 1.4rem;justify-items:start}
+  .more{margin:1.2rem 0}
+  .link{font:inherit;font-weight:560;background:none;border:0;padding:0;min-height:44px;color:var(--berry);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+  .sys{display:grid;gap:2.2rem;padding-top:1.2rem;max-width:52rem}
+  .sys section>div{margin-top:.5rem}.sys p{max-width:64ch}.sys p+p{margin-top:.5rem}
+  .sys ul{list-style:none;border-top:1px solid var(--line);margin-top:.8rem}
+  .sys li{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line)}
+  .sys li>div{min-width:0;flex:1 1 18rem;overflow-wrap:anywhere}
+  .row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem;align-items:end}.row>div{flex:0 1 20rem}
+  .codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.3rem 1rem;font-size:1.1rem;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:var(--peach);border-radius:12px;padding:1rem;margin-top:.8rem;max-width:34rem}
+  .box{border:0;border-radius:20px;padding:0;margin:auto;width:min(30rem,calc(100% - 32px));color:var(--ink)}.box::backdrop{background:rgb(28 10 31/.5)}
+  .box form{display:grid;gap:1rem;padding:1.6rem}.box h2{font-size:1.5rem}.box__do{display:flex;gap:.6rem;flex-wrap:wrap}
   .empty{padding:2.4rem 0;color:var(--mute);max-width:52ch}
   .flash{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--night);color:#fff;font-weight:560;border-radius:12px;padding:.8rem 1.2rem;width:max-content;max-width:calc(100% - 32px);
     opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none}
@@ -106,6 +117,7 @@
     <svg class="mk mk--l" viewBox="0 0 95 96" aria-hidden="true"><path fill="#1C0A1F" d="M0 0H26A42 58 0 0 1 68 58V40H94V96H68A42 58 0 0 1 26 38V96H0Z"/><path fill="#FF5A36" d="M95 14A14 14 0 1 1 67 14A14 14 0 0 1 95 14Z"/></svg>
     <h1>Admin sign in</h1>
     <div><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus></div>
+    <div data-login-code hidden><label for="code">Code from your authenticator app</label><input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" maxlength="11" autocapitalize="characters" spellcheck="false"><p class="mute" style="margin-top:.4rem">No phone? Type one of your recovery codes.</p></div>
     <button class="btn btn--go" type="submit">Sign in</button>
     <p class="err" data-login-err role="alert"></p>
   </form>
@@ -127,14 +139,16 @@
         <button class="tab" type="button" role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false" tabindex="-1" data-tab="orders">Projects <span data-n></span></button>
         <button class="tab" type="button" role="tab" id="t-payments" aria-controls="p-payments" aria-selected="false" tabindex="-1" data-tab="payments">Payments <span data-n></span></button>
         <button class="tab" type="button" role="tab" id="t-tickets" aria-controls="p-tickets" aria-selected="false" tabindex="-1" data-tab="tickets">Support <span data-n></span></button>
+        <button class="tab" type="button" role="tab" id="t-system" aria-controls="p-system" aria-selected="false" tabindex="-1" data-tab="system">System <span data-n></span></button>
       </div>
       <div class="find"><input type="search" data-find aria-label="Search this section" placeholder="Search this section"></div>
     </div>
 
-    <section class="panel" id="p-leads" role="tabpanel" aria-labelledby="t-leads" data-panel="leads"><div data-leads></div></section>
+    <section class="panel" id="p-leads" role="tabpanel" aria-labelledby="t-leads" data-panel="leads"><div data-leads></div><button class="btn more" type="button" data-more="leads" hidden>Show older</button></section>
 
     <section class="panel" id="p-clients" role="tabpanel" aria-labelledby="t-clients" data-panel="clients" hidden>
-      <table><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th>Company</th><th>Phone</th><th>Email checked</th></tr></thead><tbody data-clients></tbody></table>
+      <table><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th>Company</th><th>Phone</th><th>Email checked</th><th>Credit</th></tr></thead><tbody data-clients></tbody></table>
+      <button class="btn more" type="button" data-more="clients" hidden>Show older</button>
     </section>
 
     <section class="panel" id="p-orders" role="tabpanel" aria-labelledby="t-orders" data-panel="orders" hidden>
@@ -149,6 +163,7 @@
         </div><p class="err" data-order-err role="alert"></p></form>
       </details>
       <table><thead><tr><th>Added</th><th>Project</th><th>Client</th><th>Amount</th><th>Status</th><th>Stage</th></tr></thead><tbody data-orders></tbody></table>
+      <button class="btn more" type="button" data-more="orders" hidden>Show older</button>
     </section>
 
     <section class="panel" id="p-payments" role="tabpanel" aria-labelledby="t-payments" data-panel="payments" hidden>
@@ -157,19 +172,45 @@
           <div><label for="y-email">Client email</label><input id="y-email" name="email" type="email" required></div>
           <div><label for="y-order">Project ID (optional)</label><input id="y-order" name="order_id"></div>
           <div><label for="y-amt">Amount (&#8377;)</label><input id="y-amt" name="amount_inr" type="number" min="0" inputmode="numeric" required></div>
+          <div data-due><label for="y-due">Pay by (7 days if left empty)</label><input id="y-due" name="due_on" type="date"></div>
           <div><label for="y-method">Method</label><select id="y-method" name="method"><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option><option value="gateway">Razorpay</option></select></div>
           <div><label for="y-status">Status</label><select id="y-status" name="status"><option value="received">Received: send a receipt</option><option value="pending">Not paid yet: send an invoice</option><option value="refunded">Refunded: send a refund note</option></select></div>
           <div><button class="btn btn--go" type="submit">Record and email client</button></div>
         </div><p class="err" data-payment-err role="alert"></p></form>
       </details>
       <table><thead><tr><th>When</th><th>Client</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody data-payments></tbody></table>
+      <button class="btn more" type="button" data-more="payments" hidden>Show older</button>
     </section>
 
     <section class="panel" id="p-tickets" role="tabpanel" aria-labelledby="t-tickets" data-panel="tickets" hidden><div data-tickets></div></section>
+
+    <section class="panel" id="p-system" role="tabpanel" aria-labelledby="t-system" data-panel="system" hidden>
+      <div class="sys">
+        <section aria-labelledby="s-mail"><h2 id="s-mail">Email</h2><div data-sys-mail></div></section>
+        <section aria-labelledby="s-back"><h2 id="s-back">Backups</h2><div data-sys-backup></div></section>
+        <section aria-labelledby="s-sign"><h2 id="s-sign">Your sign-in</h2><div data-sys-signin></div></section>
+        <section aria-labelledby="s-err"><h2 id="s-err">Problems on the server</h2><div data-sys-errors></div></section>
+        <section aria-labelledby="s-news"><h2 id="s-news">Newsletter addresses</h2><div data-sys-news></div></section>
+      </div>
+    </section>
   </main>
 </div>
 
+<dialog class="box" data-order-dialog aria-labelledby="oe-h"><form method="dialog">
+  <h2 id="oe-h">Edit project</h2><p class="mute">The client sees the change in their account. No email is sent.</p>
+  <div><label for="oe-title">Project title</label><input id="oe-title" name="title" required maxlength="200"></div>
+  <div><label for="oe-service">Service</label><input id="oe-service" name="service" maxlength="120"></div>
+  <div><label for="oe-amt">Amount (&#8377;)</label><input id="oe-amt" name="amount_inr" type="number" min="0" step="1" inputmode="numeric" required></div>
+  <div><label for="oe-notes">Notes the client can read</label><textarea id="oe-notes" name="notes" maxlength="2000"></textarea></div>
+  <p class="err" role="alert"></p><div class="box__do"><button class="btn btn--go" type="submit">Save</button><button class="btn" type="button" data-close>Cancel</button></div>
+</form></dialog>
+<dialog class="box" data-credit-dialog aria-labelledby="cr-h"><form method="dialog">
+  <h2 id="cr-h">Give credit</h2><p class="mute" data-credit-who></p>
+  <div><label for="cr-amt">Amount (&#8377;)</label><input id="cr-amt" name="amount_inr" type="number" min="1" step="1" inputmode="numeric" required></div>
+  <div><label for="cr-why">Reason, shown to the client</label><input id="cr-why" name="reason" maxlength="200" placeholder="For introducing a client"></div>
+  <p class="err" role="alert"></p><div class="box__do"><button class="btn btn--go" type="submit">Give credit and email client</button><button class="btn" type="button" data-close>Cancel</button></div>
+</form></dialog>
 <div class="flash" data-flash role="status"></div>
-<script src="/assets/admin.js?v=c44ebf1a"></script>
+<script src="/assets/admin.js?v=07b75284"></script>
 </body>
 </html>
