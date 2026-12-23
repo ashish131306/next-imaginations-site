@@ -1,5 +1,5 @@
 /* account.js: auth (password + OTP + MFA) and the client dashboard.
-   Talks only to /api/auth/*; session lives in an httpOnly cookie. */
+   Talks only to /api/auth/*. The sign-in cookie cannot be read by scripts. */
 (() => {
   "use strict";
   const $ = (s, c = document) => c.querySelector(s);
@@ -17,6 +17,10 @@
     return { status: res.status, ...data };
   };
   const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const day = (d) => { const x = new Date(d + "T00:00:00Z"); return isNaN(x) ? "" : x.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+  /* a code box and its button are one thing: Enter in the box presses the button */
+  const enterPresses = (box, button) => box && box.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); button.click(); } });
+  const seen = (el) => el && el.style.display !== "none";
   const refNo = (id) => "NI-" + String(id || "").slice(-6).toUpperCase();
   const when = (s) => { try { return new Date(s.replace(" ", "T") + (s.includes("Z") ? "" : "Z")).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (_) { return s; } };
   const err = (box, msg) => { if (box) { box.textContent = msg || ""; box.classList.toggle("show", Boolean(msg)); } };
@@ -41,22 +45,32 @@
 
     /* password sign-in (with MFA step): */
     const fLogin = $("[data-login]");
+    const verifyStep = (email, r) => { // the emailed code that confirms a new address
+      fReg.email.value = email; show("register");
+      $("[data-reg-step1]", fReg).style.display = "none"; $("[data-reg-verify]", fReg).style.display = "block";
+      $$(".form-error", fReg).forEach((x) => err(x, "")); note(fReg, r.warning); dev($(".devnote", fReg), r.devOtp); fReg.vcode.focus();
+    };
+    const note = (f, text) => { const n = $("[data-mail-note]", f); if (n) { n.textContent = text || ""; n.hidden = !text; } };
     fLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
+      // Enter always finishes the step that is on the screen
+      if (seen($("[data-login-mfa]", fLogin))) return $("[data-login-mfa-btn]").click();
+      if (seen($("[data-login-totp]", fLogin))) return $("[data-login-totp-btn]").click();
       const box = $(".form-error", fLogin), devbox = $(".devnote", fLogin);
       err(box, ""); dev(devbox, "");
       const email = fLogin.email.value.trim(), password = fLogin.password.value;
       const r = await api("/login", { method: "POST", body: { email, password } });
+      if (r.next === "verify") return verifyStep(email, r); // signed up, but never typed in the code
       if (!r.ok) return err(box, r.error);
       if (r.next === "mfa") {
         $("[data-login-step1]", fLogin).style.display = "none";
         $("[data-login-mfa]", fLogin).style.display = "block";
-        dev(devbox, r.devOtp);
+        note(fLogin, r.warning); dev(devbox, r.devOtp); fLogin.mfacode.focus();
         return;
       }
       if (r.next === "totp") {
         $("[data-login-step1]", fLogin).style.display = "none";
-        $("[data-login-totp]", fLogin).style.display = "block";
+        $("[data-login-totp]", fLogin).style.display = "block"; fLogin.totpcode.focus();
         return;
       }
       location.href = "/profile" + location.hash; // an email link can point at one section
@@ -70,7 +84,7 @@
       setTimeout(() => { mfaResend.textContent = "Send a new code"; }, 6000);
     });
     $("[data-login-mfa-btn]").addEventListener("click", async () => {
-      const box = $(".form-error", fLogin);
+      const box = $("[data-login-mfa] .form-error", fLogin);
       const r = await api("/login/mfa", { method: "POST", body: { email: fLogin.email.value.trim(), code: fLogin.mfacode.value.trim() } });
       if (!r.ok) return err(box, r.error);
       location.href = "/profile" + location.hash; // an email link can point at one section
@@ -93,11 +107,12 @@
       const r = await api("/otp/request", { method: "POST", body: { email } });
       if (!r.ok) return err(box, r.error);
       ok(good, r.message || "We have sent the code. Please check your inbox.");
-      dev(devbox, r.devOtp);
-      $("[data-otp-step2]", fOtp).style.display = "block";
+      note(fOtp, r.warning); dev(devbox, r.devOtp);
+      $("[data-otp-step2]", fOtp).style.display = "block"; fOtp.code.focus();
     });
     fOtp.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!seen($("[data-otp-step2]", fOtp))) return $("[data-otp-send]").click(); // Enter in the email box asks for the code
       const box = $(".form-error", fOtp);
       const r = await api("/otp/verify", { method: "POST", body: { email: fOtp.email.value.trim(), code: fOtp.code.value.trim() } });
       if (!r.ok) return err(box, r.error);
@@ -113,8 +128,10 @@
 
     /* registration (consent required) + email verification: */
     const fReg = $("[data-register]");
+    niHuman.watch(fReg);
     fReg.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (seen($("[data-reg-verify]", fReg))) return $("[data-reg-verify-btn]").click();
       const box = $(".form-error", fReg), devbox = $(".devnote", fReg);
       err(box, "");
       if (!fReg.consent.checked) return err(box, "Please accept the Terms of Service and Privacy Policy to continue.");
@@ -123,13 +140,11 @@
         ref,
         name: fReg.name.value.trim(), email: fReg.email.value.trim(),
         password: fReg.password.value, phone: fReg.phone.value.trim(), company: fReg.company.value.trim(),
-        consent: true, marketing: fReg.marketing.checked,
+        consent: true, marketing: fReg.marketing.checked, human: await niHuman.take(),
       };
       const r = await api("/register", { method: "POST", body });
       if (!r.ok) return err(box, r.error);
-      $("[data-reg-step1]", fReg).style.display = "none";
-      $("[data-reg-verify]", fReg).style.display = "block";
-      dev(devbox, r.devOtp);
+      verifyStep(body.email, r);
     });
     const regResend = $("[data-reg-resend]");
     if (regResend) regResend.addEventListener("click", async (ev) => {
@@ -137,11 +152,11 @@
       regResend.textContent = "sending…";
       const r = await api("/verify-email/resend", { method: "POST", body: { email: fReg.email.value.trim() } });
       regResend.textContent = r.ok ? "sent, please check your inbox" : (r.error || "could not send, try again");
-      if (r.devOtp) dev($("[data-reg-dev]"), r.devOtp);
+      if (r.devOtp) dev($(".devnote", fReg), r.devOtp);
       setTimeout(() => { regResend.textContent = "send a new code"; }, 6000);
     });
     $("[data-reg-verify-btn]").addEventListener("click", async () => {
-      const box = $(".form-error", fReg);
+      const box = $("[data-reg-verify] .form-error", fReg);
       const r = await api("/verify-email", { method: "POST", body: { email: fReg.email.value.trim(), code: fReg.vcode.value.trim() } });
       if (!r.ok) return err(box, r.error);
       location.href = "/profile" + location.hash; // an email link can point at one section
@@ -198,7 +213,7 @@
       const orders = o.orders || [], pays = p.payments || [], enqs = e.enquiries || [];
 
       $("[data-k-orders]").textContent = orders.length;
-      $("[data-k-paid]").textContent = inr(pays.filter((x) => x.status === "received").reduce((a, b) => a + b.amount_inr, 0));
+      $("[data-k-paid]").textContent = inr(pays.filter((x) => x.status === "received").reduce((a, b) => a + b.amount_inr - (b.refunded_inr || 0), 0));
       $("[data-k-enqs]").textContent = enqs.length;
 
       const fill = (sel, rows, empty, render) => {
@@ -218,7 +233,7 @@
       const sheet = (kind, title, body) => `<article class="sheet"><div class="sheet__head"><p class="sheet__from"><svg class="mk" viewBox="0 0 95 96" aria-hidden="true"><use href="#ni"/></svg>${kind}</p><p class="sheet__kind">${title}</p></div>${body}</article>`;
       const due = pays.filter((x) => x.status === "pending"), say = (t) => "https://wa.me/918930006242?text=" + encodeURIComponent(t);
       const cards = [
-        ...due.slice(0, 2).map((x) => sheet("Invoice to pay", refNo(x.id), `<h2 class="sheet__title">${inr(x.amount_inr)}</h2><p>Sent on ${when(x.paid_at || x.created_at)}. The PDF and the ways to pay are under Payments.</p><div class="btns2">${window.__rzp ? `<button class="btn btn--solid" type="button" data-pay="${esc(x.id)}">Pay now</button>` : ""}<button class="btn${window.__rzp ? "" : " btn--solid"}" type="button" data-go="payments">See this invoice</button></div>`)),
+        ...due.slice(0, 2).map((x) => sheet("Invoice to pay", refNo(x.id), `<h2 class="sheet__title">${inr(x.amount_inr)}</h2><p>${x.overdue ? `This invoice is overdue. It was due on ${day(x.due_on)}.` : `Please pay by ${day(x.due_on)}.`} The PDF and the ways to pay are under Payments.</p><div class="btns2">${window.__rzp ? `<button class="btn btn--solid" type="button" data-pay="${esc(x.id)}">Pay now</button>` : ""}<button class="btn${window.__rzp ? "" : " btn--solid"}" type="button" data-go="payments">See this invoice</button></div>`)),
         ...quoted.slice(0, 2).map((r) => sheet("Your quote", refNo(r.id), `<h2 class="sheet__title">${esc(r.title)}</h2><p>Your quote is ready. Work starts when you say yes.</p><ul class="lines" style="margin-top:.8rem"><li><span>Quoted price</span><b>${inr(r.amount_inr)}</b></li></ul><a class="btn btn--solid" href="${say(`Hello, this is about quote ${refNo(r.id)}, ${r.title}.`)}" target="_blank" rel="noopener" style="margin-top:1.2rem">Reply to this quote</a>`)),
         ...live.slice(0, 3).map((r) => sheet("Your project", refNo(r.id), `<h2 class="sheet__title">${esc(r.title)}</h2><p>${DOING[r.stage ?? 0] || ""}</p>${railFor(r)}<ul class="lines" style="margin-top:1.2rem"><li><span>Agreed price</span><b>${inr(r.amount_inr)}</b></li></ul>`)),
       ];
@@ -234,7 +249,7 @@
       fill("[data-payments]", pays,
         "No payments recorded yet. Every payment against your projects is listed here with its reference.",
         (rows) => `<thead><tr><th>Number</th><th>Project</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><td></td></tr></thead>` +
-          rows.map((r) => `<tr><td class="num">${refNo(r.id)}</td><td class="num">${r.order_id ? refNo(r.order_id) : "-"}</td><td class="num">${inr(r.amount_inr)}</td><td>${esc(r.method || "-")}</td><td><span class="pill ${esc(r.status)}">${esc({ pending: "to pay", received: "paid" }[r.status] || r.status)}</span></td><td>${when(r.paid_at || r.created_at)}</td><td style="white-space:nowrap"><a class="tlink" style="display:inline-flex" href="${(window.__API_BASE||"")}/api/auth/me/payments/${r.id}/invoice.pdf" target="_blank">${{ received: "Receipt", refunded: "Refund note" }[r.status] || "Invoice"} (PDF)</a>${r.status === "pending" && window.__rzp ? ` · <button class="tlink" data-pay="${r.id}" style="display:inline-flex">Pay now</button>` : ""}</td></tr>`).join(""));
+          rows.map((r) => `<tr><td class="num">${refNo(r.id)}</td><td class="num">${r.order_id ? refNo(r.order_id) : "-"}</td><td class="num">${inr(r.amount_inr)}</td><td>${esc({ gateway: "Online", upi: "UPI", bank: "Bank transfer", card: "Card", cash: "Cash" }[r.method] || r.method || "-")}</td><td><span class="pill ${esc(r.status)}">${esc({ pending: r.overdue ? "overdue" : "to pay", received: r.refunded_inr ? "part refunded" : "paid" }[r.status] || r.status)}</span>${r.status === "pending" ? `<br><small>Due ${day(r.due_on)}</small>` : r.status === "received" && r.refunded_inr ? `<br><small>${inr(r.refunded_inr)} refunded</small>` : ""}</td><td>${when(r.paid_at || r.created_at)}</td><td style="white-space:nowrap"><a class="tlink" style="display:inline-flex" href="${(window.__API_BASE||"")}/api/auth/me/payments/${r.id}/invoice.pdf" target="_blank">${{ received: "Receipt", refunded: "Refund note" }[r.status] || "Invoice"} (PDF)</a>${r.status === "pending" && window.__rzp ? ` · <button class="tlink" data-pay="${r.id}" style="display:inline-flex">Pay now</button>` : ""}</td></tr>`).join(""));
       fill("[data-enquiries]", enqs,
         "No enquiries on record for this email.",
         (rows) => `<thead><tr><th>Number</th><th>Interest</th><th>Message</th><th>Status</th><th>Sent</th></tr></thead>` +
@@ -354,43 +369,44 @@
       const r = await api("/me/mfa/request", { method: "POST" });
       if (!r.ok) return err(box, r.error);
       dev(devbox, r.devOtp);
-      mfaBox.style.display = "flex";
-      $("[data-mfa-confirm]").dataset.enable = me.mfaEnabled ? "false" : "true";
+      // turning it off lowers the protection, so the password is asked for as well
+      const off = me.mfaEnabled;
+      mfaBox.style.display = "block"; $("[data-mfa-pass-row]").hidden = !off;
+      $("[data-mfa-confirm]").textContent = off ? "Turn off" : "Turn on";
+      $("[data-mfa-confirm]").dataset.enable = off ? "false" : "true";
+      (off ? $("[data-mfa-pass]") : $("[data-mfa-input]")).focus();
     });
+    enterPresses($("[data-mfa-input]"), $("[data-mfa-confirm]")); enterPresses($("[data-mfa-pass]"), $("[data-mfa-confirm]"));
     $("[data-mfa-confirm]").addEventListener("click", async (e) => {
       const box = $("[data-mfa-error]");
       const enable = e.target.dataset.enable === "true";
       const body = { enable, code: $("[data-mfa-input]").value.trim() };
-      // Disabling MFA is a security downgrade: the server requires the password.
-      if (!enable) {
-        const pw = window.prompt("Enter your password to turn off two-step verification:");
-        if (pw === null) return; // cancelled
-        body.password = pw;
-      }
+      if (!enable) body.password = $("[data-mfa-pass]").value;
       const r = await api("/me/mfa", { method: "POST", body });
       if (!r.ok) return err(box, r.error);
       me.mfaEnabled = r.mfaEnabled; paintBadges();
-      mfaBox.style.display = "none"; $("[data-mfa-input]").value = "";
+      mfaBox.style.display = "none"; $("[data-mfa-input]").value = $("[data-mfa-pass]").value = ""; dev($("[data-mfa-dev]"), "");
     });
 
     /* authenticator app (TOTP): free 2FA */
     const totpToggle = $("[data-totp-toggle]"), totpSetup = $("[data-totp-setup]"), totpErr = $("[data-totp-error]");
     if (totpToggle) totpToggle.addEventListener("click", async () => {
       err(totpErr, "");
-      if (me.totpEnabled) {
-        const pw = window.prompt("Enter your password to turn off the authenticator:");
-        if (pw === null) return;
-        const r = await api("/me/totp/disable", { method: "POST", body: { password: pw } });
-        if (!r.ok) return err(totpErr, r.error);
-        me.totpEnabled = false; paintBadges(); totpSetup.style.display = "none";
-        return;
-      }
+      if (me.totpEnabled) { totpOff.style.display = "block"; $("[data-totp-pass]").focus(); return; }
       const r = await api("/me/totp/setup", { method: "POST" });
       if (!r.ok) return err(totpErr, r.error);
       if (r.qr) $("[data-totp-qr]").src = r.qr;
       $("[data-totp-secret]").textContent = r.secret;
       totpSetup.style.display = "block";
     });
+    const totpOff = $("[data-totp-off]");
+    $("[data-totp-off-btn]").addEventListener("click", async () => {
+      err(totpErr, "");
+      const r = await api("/me/totp/disable", { method: "POST", body: { password: $("[data-totp-pass]").value } });
+      if (!r.ok) return err(totpErr, r.error);
+      me.totpEnabled = false; paintBadges(); totpOff.style.display = "none"; $("[data-totp-pass]").value = "";
+    });
+    enterPresses($("[data-totp-pass]"), $("[data-totp-off-btn]")); enterPresses($("[data-totp-input]"), $("[data-totp-confirm]"));
     const totpConfirm = $("[data-totp-confirm]");
     if (totpConfirm) totpConfirm.addEventListener("click", async () => {
       err(totpErr, "");
@@ -423,6 +439,7 @@
       dev(devbox, r.devOtp);
       ok($("[data-del-sent]"), "Code sent to your email.");
     });
+    ["[data-del-pass]", "[data-del-code]", "[data-del-word]"].forEach((x) => enterPresses($(x), $("[data-del-confirm]")));
     $("[data-del-confirm]").addEventListener("click", async () => {
       const box = $("[data-del-error]");
       err(box, "");
