@@ -77,7 +77,6 @@
   </div>
 </nav>
 <main id="main">
-
   <section class="phero t-mist" style="padding-bottom:0">
     <div class="shell">
       <div style="text-align:center;max-width:640px;margin-inline:auto">
@@ -111,17 +110,17 @@
               <div data-login-mfa style="display:none">
                 <p class="muted" style="margin-bottom:1rem">Two-step verification is on for this account. We have emailed you a 6-digit code.</p>
                 <div class="code-row">
-                  <div class="field"><label for="li-mfa">Verification code</label><input id="li-mfa" name="mfacode" type="text" inputmode="numeric" maxlength="6" placeholder="••••••"></div>
+                  <div class="field"><label for="li-mfa">Verification code</label><input id="li-mfa" name="mfacode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
                   <button class="btn btn--solid btn--line" type="button" data-login-mfa-btn>Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   <p class="tiny" style="margin-top:.75rem">Did not get the code? <a href="#" class="tlink" data-mfa-resend>Send a new code</a>.</p>
                 </div>
+                <p class="muted" data-mail-note role="status" hidden></p>
                 <p class="form-error" role="alert"></p>
-                <p class="devnote"></p>
               </div>
               <div data-login-totp style="display:none">
                 <p class="muted" style="margin-bottom:1rem">This account is protected by an authenticator app. Enter the current 6-digit code from Google Authenticator, Authy or your app.</p>
                 <div class="code-row">
-                  <div class="field"><label for="li-totp">Authenticator code</label><input id="li-totp" name="totpcode" type="text" inputmode="numeric" maxlength="6" placeholder="••••••"></div>
+                  <div class="field"><label for="li-totp">Authenticator code</label><input id="li-totp" name="totpcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
                   <button class="btn btn--solid btn--line" type="button" data-login-totp-btn>Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 </div>
                 <p class="form-error" data-login-totp-err role="alert"></p>
@@ -138,10 +137,11 @@
                 <button class="btn btn--line" type="button" data-otp-send>Send code</button>
               </div>
               <div data-otp-step2 style="display:none;margin-top:1.1rem">
-                <div class="field"><label for="ot-code">6-digit code</label><input id="ot-code" name="code" type="text" inputmode="numeric" maxlength="6" placeholder="••••••"></div>
+                <div class="field"><label for="ot-code">6-digit code</label><input id="ot-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
                 <button class="btn btn--solid" type="submit" style="margin-top:.4rem">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               </div>
-              <p class="form-ok"></p>
+              <p class="form-ok" role="status"></p>
+              <p class="muted" data-mail-note role="status" hidden></p>
               <p class="form-error" role="alert"></p>
               <p class="devnote"></p>
             </form>
@@ -163,12 +163,13 @@
                 <div class="auth__foot"><button class="btn btn--solid" type="submit">Create my account <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
               </div>
               <div data-reg-verify style="display:none">
-                <p class="muted" style="margin-bottom:1rem">We have emailed you a 6-digit code. Enter it here to confirm your address.</p>
+                <p class="muted" style="margin-bottom:1rem">We have emailed you a 6-digit code. Enter it here to confirm your address. If you already have an account with this address, the email says so instead.</p>
                 <div class="code-row">
-                  <div class="field"><label for="rg-code">Verification code</label><input id="rg-code" name="vcode" type="text" inputmode="numeric" maxlength="6" placeholder="••••••"></div>
+                  <div class="field"><label for="rg-code">Verification code</label><input id="rg-code" name="vcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
                   <button class="btn btn--solid btn--line" type="button" data-reg-verify-btn>Verify &amp; sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   <p class="tiny" style="margin-top:.75rem">Did not get the code? Check spam, or <a href="#" class="tlink" data-reg-resend>send a new code</a>.</p>
                 </div>
+                <p class="muted" data-mail-note role="status" hidden></p>
                 <p class="form-error" role="alert"></p>
               </div>
               <p class="devnote"></p>
@@ -179,7 +180,6 @@
       </div>
     </div>
   </section>
-
 </main>
 <footer class="footer t-night">
   <div class="shell">
@@ -238,6 +238,6 @@
   <button class="btn" type="button" data-consent-essential>Essential only</button>
   <button class="btn" type="button" data-consent-all>Allow analytics</button>
 </div>
-<script src="/assets/leadmeta.js?v=4c0b64cf"></script><script src="/assets/api-base.js?v=512afafd"></script><script src="/assets/app.js?v=8a21f0ad"></script><script src="/assets/account.js?v=453fa606"></script>
+<script src="/assets/leadmeta.js?v=4c0b64cf"></script><script src="/assets/api-base.js?v=92c48687"></script><script src="/assets/app.js?v=4c6be768"></script><script src="/assets/account.js?v=e34d0af4"></script>
 </body>
 </html>
