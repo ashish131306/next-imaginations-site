@@ -12,7 +12,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.nextimaginations.com https://next-imaginations-api.onrender.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.nextimaginations.com https://next-imaginations-api.onrender.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; base-uri 'self'; form-action 'self' https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -32,7 +32,7 @@
         },
         {
           "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
+          "value": "same-origin-allow-popups"
         },
         {
           "key": "Cross-Origin-Resource-Policy",
@@ -114,6 +114,31 @@
       "source": "/tools/about",
       "destination": "/about",
       "permanent": true
+    },
+    {
+      "source": "/payment",
+      "destination": "/pay",
+      "permanent": false
+    },
+    {
+      "source": "/payments",
+      "destination": "/pay",
+      "permanent": false
+    },
+    {
+      "source": "/pay-online",
+      "destination": "/pay",
+      "permanent": false
+    },
+    {
+      "source": "/pay-now",
+      "destination": "/pay",
+      "permanent": false
+    },
+    {
+      "source": "/book",
+      "destination": "/pay",
+      "permanent": false
     }
   ]
 }

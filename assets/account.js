@@ -218,7 +218,7 @@
       const sheet = (kind, title, body) => `<article class="sheet"><div class="sheet__head"><p class="sheet__from"><svg class="mk" viewBox="0 0 95 96" aria-hidden="true"><use href="#ni"/></svg>${kind}</p><p class="sheet__kind">${title}</p></div>${body}</article>`;
       const due = pays.filter((x) => x.status === "pending"), say = (t) => "https://wa.me/918930006242?text=" + encodeURIComponent(t);
       const cards = [
-        ...due.slice(0, 2).map((x) => sheet("Invoice to pay", refNo(x.id), `<h2 class="sheet__title">${inr(x.amount_inr)}</h2><p>Sent on ${when(x.paid_at || x.created_at)}. The PDF and the ways to pay are under Payments.</p><button class="btn btn--solid" type="button" data-go="payments" style="margin-top:1.2rem">See this invoice</button>`)),
+        ...due.slice(0, 2).map((x) => sheet("Invoice to pay", refNo(x.id), `<h2 class="sheet__title">${inr(x.amount_inr)}</h2><p>Sent on ${when(x.paid_at || x.created_at)}. The PDF and the ways to pay are under Payments.</p><div class="btns2">${window.__rzp ? `<button class="btn btn--solid" type="button" data-pay="${esc(x.id)}">Pay now</button>` : ""}<button class="btn${window.__rzp ? "" : " btn--solid"}" type="button" data-go="payments">See this invoice</button></div>`)),
         ...quoted.slice(0, 2).map((r) => sheet("Your quote", refNo(r.id), `<h2 class="sheet__title">${esc(r.title)}</h2><p>Your quote is ready. Work starts when you say yes.</p><ul class="lines" style="margin-top:.8rem"><li><span>Quoted price</span><b>${inr(r.amount_inr)}</b></li></ul><a class="btn btn--solid" href="${say(`Hello, this is about quote ${refNo(r.id)}, ${r.title}.`)}" target="_blank" rel="noopener" style="margin-top:1.2rem">Reply to this quote</a>`)),
         ...live.slice(0, 3).map((r) => sheet("Your project", refNo(r.id), `<h2 class="sheet__title">${esc(r.title)}</h2><p>${DOING[r.stage ?? 0] || ""}</p>${railFor(r)}<ul class="lines" style="margin-top:1.2rem"><li><span>Agreed price</span><b>${inr(r.amount_inr)}</b></li></ul>`)),
       ];
@@ -239,6 +239,39 @@
         "No enquiries on record for this email.",
         (rows) => `<thead><tr><th>Number</th><th>Interest</th><th>Message</th><th>Status</th><th>Sent</th></tr></thead>` +
           rows.map((r) => `<tr><td class="num">${refNo(r.id)}</td><td>${esc(r.interest || "-")}</td><td style="max-width:340px;white-space:normal">${esc(r.message).slice(0, 160)}</td><td><span class="pill">${esc(r.status)}</span></td><td>${when(r.created_at)}</td></tr>`).join(""));
+
+      /* Pay now. Razorpay's own code is fetched as soon as there is something to pay,
+         and the button works before the rest of the page has finished loading. */
+      let rzp = null;
+      const loadRzp = () => rzp || (rzp = new Promise((done, fail) => {
+        if (window.Razorpay) return done();
+        const t = document.createElement("script"); t.src = "https://checkout.razorpay.com/v1/checkout.js"; t.async = true;
+        t.onload = () => (window.Razorpay ? done() : fail()); t.onerror = fail; document.head.appendChild(t);
+      }).catch(() => { rzp = null; throw new Error("The payment window could not load. Nothing has been charged. Please check your connection and try again."); }));
+      if ($("[data-pay]")) loadRzp().catch(() => {});
+      document.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-pay]");
+        if (!b || b.disabled) return;
+        const ready = () => { b.disabled = false; b.textContent = "Pay now"; };
+        b.disabled = true; b.textContent = "Opening…";
+        try {
+          const [r3] = await Promise.all([api(`/me/payments/${b.dataset.pay}/rzp-order`, { method: "POST" }), loadRzp()]);
+          if (!r3.ok) throw new Error(r3.error || "We could not start the payment. Nothing has been charged. Please try again in a minute.");
+          const rz = new Razorpay({ key: r3.keyId, amount: r3.amount, currency: "INR", name: "Next Imaginations", order_id: r3.orderId,
+            prefill: { name: r3.name, email: r3.email },
+            theme: { color: "#34123A" },
+            modal: { ondismiss: ready },
+            handler: async (resp) => {
+              const v = await api(`/me/payments/${b.dataset.pay}/rzp-verify`, { method: "POST", body: { order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature } }).catch(() => ({}));
+              alert(v.ok ? "Thank you. We have received your payment." : (v.error || "We could not confirm this payment. If money has left your account, please do not pay again. Contact us with the time of the payment and we will trace it."));
+              if (v.ok) location.reload(); else ready();
+            } });
+          rz.on("payment.failed", (resp) => alert("Payment failed: " + ((resp.error && resp.error.description) || "please try again or use another method.")));
+          rz.open();
+        } catch (e) {
+          ready(); alert(e instanceof TypeError || !e.message ? "We could not reach our server. Nothing has been charged. Please try again in a minute." : e.message);
+        }
+      });
 
       const s = await api("/me/sessions");
       $("[data-sessions]").innerHTML = (s.sessions || []).map((x) =>
@@ -289,29 +322,6 @@
           setTimeout(() => ($("[data-ref-copy]").textContent = "Copy link"), 1600);
         });
       }
-
-      /* Razorpay pay-now (key already loaded above) */
-      document.addEventListener("click", async (ev) => {
-        const b = ev.target.closest("[data-pay]");
-        if (!b) return;
-        const r3 = await api(`/me/payments/${b.dataset.pay}/rzp-order`, { method: "POST" });
-        if (!r3.ok) return alert(r3.error || "We could not start the payment. Please try again.");
-        const rz = new Razorpay({ key: r3.keyId, amount: r3.amount, currency: "INR", name: "Next Imaginations", order_id: r3.orderId,
-          prefill: { name: r3.name, email: r3.email },
-          theme: { color: "#34123A" },
-          modal: { ondismiss: () => { b.disabled = false; b.textContent = "Pay now"; } },
-          handler: async (resp) => {
-            const v = await api(`/me/payments/${b.dataset.pay}/rzp-verify`, { method: "POST", body: { order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature } });
-            alert(v.ok ? "Thank you. We have received your payment." : (v.error || "We could not confirm this payment. If money has left your account, please do not pay again. Contact us with the time of the payment and we will trace it."));
-            if (v.ok) location.reload();
-          } });
-        rz.on("payment.failed", (resp) => {
-          b.disabled = false; b.textContent = "Pay now";
-          alert("Payment failed: " + ((resp.error && resp.error.description) || "please try again or use another method."));
-        });
-        b.disabled = true; b.textContent = "Opening…";
-        rz.open();
-      });
 
       if (nav.some((n) => !n.hidden && n.dataset.panel === location.hash.slice(1))) open(location.hash.slice(1));
     })();

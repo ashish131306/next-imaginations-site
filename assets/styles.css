@@ -327,7 +327,7 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;curso
 .plan3 ul{margin-bottom:1.4rem}
 
 /* forms */
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1rem}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.2rem),1fr));gap:1rem 1rem}
 .field--full,.form .consent-row,.form-error,.form__submit{grid-column:1/-1}
 .field{min-width:0}
 .field+.field:not(.form .field){margin-top:1rem}
@@ -1030,6 +1030,47 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none;accent-c
 .cpanel__in .cpanel__all svg{width:20px;height:20px;color:inherit;transition:transform .2s var(--ease)}
 @media (hover:hover) and (pointer:fine){.cpanel__in>a:hover{background:var(--mist)}.cpanel__in .cpanel__tel:hover{background:#4A1A50}.cpanel__in .cpanel__all:hover{background:#FFD9CB}.cpanel__all:hover svg{transform:translateX(4px)}}
 @media (scripting:none){.nav__chev{display:none}.nav__more .nav__link{padding-right:.85rem}}
+
+/* ── paying online ── */
+.nav__pay{display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;font-weight:500;white-space:nowrap;text-decoration:none;border-radius:var(--r-s)}
+.nav__pay.is-current{border-radius:0;box-shadow:inset 0 -2px 0 var(--ember)}
+@media (hover:hover) and (pointer:fine){.nav__pay:hover{text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:2px;text-decoration-color:var(--ember)}}
+@media (max-width:1060px){.nav__pay{display:none}}
+.payband{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.5rem);margin-top:clamp(1.6rem,3vw,2.4rem);align-items:stretch}
+.payband>*{display:flex;flex-direction:column;border-radius:var(--r)}
+.payband h3{font-size:clamp(1.4rem,2.2vw,1.75rem);letter-spacing:-.028em;line-height:1.15;margin-bottom:.7rem;text-wrap:balance}
+.payband__go{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.4rem;margin-top:auto;padding-top:1.4rem}
+.payband__go strong{font-size:clamp(2.2rem,4vw,3rem);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.payband__other{padding:clamp(1.5rem,3vw,2.4rem);background:var(--plum);color:#fff}
+.payband__other>p{color:var(--fg2)}
+.payband__other .field{margin:auto 0 1rem;padding-top:1.6rem}
+.payband__other label{color:#fff}
+.payband__other .btn{align-self:flex-start}
+.payband__acct{margin-top:1.3rem}
+.payband__acct a,.cta__also a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+.cta__also{margin-top:1.5rem;color:var(--fg2)}
+.rupee{position:relative}
+.rupee::before{z-index:1;content:"\20B9";position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--ink);font-weight:600;font-size:1.25rem;pointer-events:none}
+.rupee input[type=number]{padding-left:2.35rem;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;appearance:textfield;-moz-appearance:textfield}
+.rupee input::-webkit-outer-spin-button,.rupee input::-webkit-inner-spin-button{appearance:none;margin:0}
+.rupee input::placeholder{font-weight:400}
+.payfor{margin-bottom:2.4rem}
+.payfor h2{font-size:1.45rem;letter-spacing:-.025em;margin-bottom:.9rem}
+.payfor h2:not(:first-child){margin-top:2rem}
+.payfor p{max-width:52ch;color:var(--fg2)}
+.ticks{display:grid;gap:.7rem}
+.ticks li{display:grid;grid-template-columns:24px 1fr;gap:.8rem;align-items:start}
+.ticks svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--berry);color:#fff;stroke-width:3}
+.paybox .btn{width:100%}
+.paybox__two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1.1rem 1rem;margin-block:1.1rem}
+.paybox .paybox__two .field{margin:0!important}
+.paybox [data-amount-row]:not([hidden]){animation:payin .35s var(--ease)}
+@keyframes payin{from{opacity:0;transform:translateY(-8px)}}
+.pay-line{gap:1.4rem}.pay-line>span:last-child{white-space:nowrap}
+.agreed{margin-top:1rem;font-size:1rem}
+.current .btns2{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
+@media (prefers-reduced-motion:reduce){.paybox [data-amount-row]:not([hidden]){animation:none}}
+@media (max-width:760px){.payband{grid-template-columns:minmax(0,1fr)}.payband__other .btn,.payband__go .btn{width:100%}}
 
 /* ── buttons fill from where the pointer came in ── */
 .btn{position:relative;overflow:hidden;isolation:isolate;--inv:#fff}

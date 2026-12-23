@@ -25,6 +25,7 @@ The prices below are starting prices in Indian rupees. Any applicable taxes are 
 - [Refunds and cancellations](https://www.nextimaginations.com/refunds)
 - [Sample security test report](https://www.nextimaginations.com/samples/security-test-report)
 - [Contact](https://www.nextimaginations.com/contact)
+- [Pay online](https://www.nextimaginations.com/pay): a written plan with a 45-minute session for ₹500, or an amount already agreed
 - [Free website check](https://www.nextimaginations.com/tools/website-check): twelve checks for speed, search and security
 
 ## Guides
