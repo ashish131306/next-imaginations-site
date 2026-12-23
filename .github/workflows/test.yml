@@ -1,0 +1,28 @@
+# Runs on every change. A red cross here means the change must not be merged.
+# Vercel runs the same page check before it publishes, and keeps the old version
+# online if it fails.
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { repository: ashish131306/next-imaginations-api, path: server }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Check every page
+        run: node _build/check.mjs
+      - run: npm ci
+      - run: npm ci
+        working-directory: server
+      - name: Use the website in a real browser
+        run: npm test
+        env: { SERVER_REPO: "${{ github.workspace }}/server" }

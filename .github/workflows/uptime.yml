@@ -1,0 +1,38 @@
+# Every hour: is the website up, does the server answer, is the certificate valid?
+# If not, GitHub emails the owner of this repository. The visit also wakes the
+# server, so its timed jobs run even on a quiet day.
+#
+# GitHub stops scheduled checks when a public repository has had no change for 60
+# days. It emails a warning first. Press "Enable workflow" on the Actions page, or
+# make any change, to start it again.
+name: Uptime
+on:
+  schedule: [{ cron: "23 * * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Website, payment page and server
+        run: |
+          fail=0
+          look() { # address, words that must be on the page
+            for try in 1 2 3; do
+              code=$(curl -sS -L --max-time 100 -A "NextImaginations-uptime" -o page.txt -w '%{http_code}' "$1" || true)
+              if [ "$code" = 200 ] && grep -q "$2" page.txt; then echo "ok    $1"; return; fi
+              echo "try $try: $1 answered $code"; sleep 20
+            done
+            echo "::error::$1 is not working (answered $code)"; fail=1
+          }
+          look https://www.nextimaginations.com/ "Next Imaginations"
+          look https://www.nextimaginations.com/pay "data-pay"
+          look https://api.nextimaginations.com/api/health '"db":"ok"'
+          exit $fail
+      - name: Certificates last at least two more weeks
+        if: always()
+        run: |
+          for host in www.nextimaginations.com api.nextimaginations.com; do
+            echo | openssl s_client -servername $host -connect $host:443 2>/dev/null | openssl x509 -noout -enddate -checkend 1209600 || { echo "::error::The certificate of $host is about to end"; exit 1; }
+          done
